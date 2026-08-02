@@ -1,63 +1,119 @@
-﻿# Magang Lokal
+﻿# MagangLokal 🎯
 
-Cek status lamaran magang / MagangHub Kemnaker **100% lokal**. Login di browser resmi Kemnaker, data gak pernah ninggalin PC sendiri.
+Cek status lamaran **MagangHub / Pemagangan Kemnaker** langsung dari PC kamu — **100% lokal & aman**. Login di browser resmi Kemnaker, data nggak pernah ninggalin mesin kamu. Beda sama situs pihak ketiga kayak MagangKita yang minta email + password kamu dikirim ke server mereka.
 
-## Kenapa ada
-- Situs pihak ketiga kayak MagangKita minta email+password SIAPkerja, trus server mereka yang login ke akun kamu. Risiko.
-- Tool ini kebalikannya: **browser kamu** yang login ke situs resmi, password nggak pernah lewat kode ini.
-- Cocok buat ngecek status lamaran ("Diterima / Ditolak / Lolos Seleksi") buat diri sendiri atau temen yang mau jalanin di mesin masing-masing.
+---
 
-## Cara kerja
-1. `node server.js` → buka `http://127.0.0.1:3000`.
-2. Klik **Login Langsung (API Resmi)** → browser asli (Edge/Chrome) kebuka ke login resmi Kemnaker (NACO/SIAPkerja). Kamu login sendiri di situ — password nggak pernah lewat app ini.
-3. Habis login, app baca **token akses** dari browser dan panggil API resmi MagangHub (`maganghub.kemnaker.go.id/be/v1/api/my-program-participants`) → status lamaran muncul kayak dashboard profil MagangKita (Diterima / Diterima di Perusahaan Lain / Dibatalkan, dll).
-4. Sesi disimpen di `.session/` — run berikutnya langsung muncul tanpa login ulang.
-5. **Mode Lanjutan (Capture)** di bawah: semua respons dari `api.kemnaker.go.id`, `maganghub.kemnaker.go.id`, `siapkerja.kemnaker.go.id` di-rekam (intercept Playwright) buat debugging. Raw data bisa dibuka di sana.
-5. Buka halaman **Pemagangan** (skillhub.kemnaker.go.id/magang) juga — status **ACC/Diterima** (yang ditampilin MagangKita) datanya dari API Pemagangan (pi.kemnaker.go.id/magang/v1/), bukan dari dashboard MagangHub yang cuma nunjukin submitted/canceled.
+## ✨ Fitur
 
-## Install & jalan
+- Login ke **situs resmi Kemnaker** (SIAPkerja ID) di browser kamu sendiri — password cuma sampai Kemnaker, **nggak pernah lewat app ini**.
+- Status lamaran muncul otomatis kayak dashboard profil MagangKita:
+  - ✅ **Diterima** (banner hijau + posisi & perusahaan)
+  - ⚠️ Diterima di Perusahaan Lain / Terdaftar
+  - ❌ Dibatalkan / Tidak Diterima
+- Daftar semua lamaran MagangHub: logo perusahaan, posisi, tanggal daftar, status.
+- Sesi disimpan lokal — login **sekali doang**, berikutnya langsung muncul.
+- Baca langsung dari **API resmi MagangHub** (`maganghub.kemnaker.go.id/be/v1`).
+
+---
+
+## 🛠️ Cara Pasang (untuk pemula — Windows)
+
+### Langkah 1: Install Node.js
+
+1. Buka [https://nodejs.org](https://nodejs.org)
+2. Klik tombol hijau **LTS** (versi paling stabil)
+3. Buka file yang ke-download, klik **Next** terus sampai selesai (default aja, nggak usah diubah-ubah)
+4. Selesai. (Kalo nggak yakin udah kepasang, buka cmd/terminal terus ketik `node -v` — kalo muncul angka versi, berarti udah jalan.)
+
+### Langkah 2: Download project ini
+
+**Pilihan A — Download ZIP (paling gampang):**
+1. Buka halaman GitHub repo ini
+2. Klik tombol hijau **<> Code** → pilih **Download ZIP**
+3. Extract file ZIP-nya ke folder mana aja, misal `C:\MagangLokal`
+
+**Pilihan B — Pakai Git (buat yang udah biasa):**
+```
+git clone <URL-REPO-MU>
+cd magang-lokal
+```
+
+### Langkah 3: Buka terminal di folder project
+
+1. Masuk ke folder hasil extract (`C:\MagangLokal`)
+2. Klik **kanan** di area kosong folder → pilih **Open in Terminal** (atau "Buka di Terminal")
+   - Kalo nggak ada, klik baris alamat di Windows Explorer, ketik `cmd`, tekan Enter.
+
+### Langkah 4: Install & jalankan
+
+Di terminal yang kebuka, ketik satu per satu:
+
 ```
 npm install
 npm start
 ```
-Buka `http://127.0.0.1:3000`.
 
-Syarat:
-- Node.js 18+
-- Microsoft Edge (default, udah kepasang di Windows) atau Chrome. Kalo dua-duanya nggak ada, `npx playwright install chromium`.
+Tunggu sampai muncul tulisan:
+```
+Magang Lokal jalan di http://127.0.0.1:3000
+```
 
-## Yang disimpen lokal
-| Path | Isi |
+### Langkah 5: Buka & login
+
+1. Buka browser (Chrome/Edge) → ketik alamat: **http://127.0.0.1:3000**
+2. Klik tombol **Login Langsung (API Resmi)**
+3. Jendela browser baru kebuka ke **halaman login resmi Kemnaker** → login pakai akun SIAPkerja kamu (email + password **SIAPkerja**, bukan password app ini)
+4. Habis login, balik ke tab app → **status lamaran kamu muncul otomatis** 🎉
+
+> **Catatan:** setelah ini, tiap `npm start`, status langsung muncul — nggak perlu login ulang.
+
+---
+
+## ❓ Kalo Ada Masalah
+
+| Masalah | Solusi |
 |---|---|
-| `.session/` | Profil browser + cookie sesi SIAPkerja (untuk run berikutnya, biar gak login ulang) |
-| `data/captured.jsonl` | Rekaman respons API (JSON) yang ke-intercept |
+| `'npm' is not recognized` / npm gak dikenal | Node.js belum ke-install. Ulangi Langkah 1. |
+| Muncul error "Tidak bisa buka browser" | Belum ada Edge/Chrome di PC. Install [Chrome](https://www.google.com/chrome/), atau ketik `npx playwright install chromium` lalu jalankan ulang `npm start`. |
+| Port 3000 sudah dipakai | Jalankan dengan port lain: `PORT=3001 npm start` (Windows PowerShell: `$env:PORT=3001; npm start`), buka `http://127.0.0.1:3001` |
+| Halaman status kosong | Pastikan udah klik **Login Langsung (API Resmi)** dan login beneran sampai balik ke halaman app. Coba klik tombol lagi. |
+| Login muncul terus / tidak kembali | Tutup browser yang kebuka, klik **Tutup Browser** di app, trus ulangi Login. |
+| Status ada tapi label beda | Kirim screenshot ke pengembang — label status diambil dari API resmi, tinggal disesuaikan. |
+| MacOS | Buka folder → klik kanan → **New Terminal at Folder**, jalankan `npm install` + `npm start` yang sama. |
 
-Dua folder itu di-`gitignore`, jangan di-push ke GitHub. Kalau mau bersihin sesi: hapus folder `.session/`.
+---
 
-## Sumber data (hasil analisis langsung)
-Ini resep yang dipakai MagangKita — ditemukan dari sesi login asli:
+## 🔒 Privasi & Keamanan
 
-- **Bukan scraping HTML.** Mereka pake API resmi Laravel backend MagangHub: `https://maganghub.kemnaker.go.id/be/v1/api/*`
-- **Auth**: login ke akun Kemnaker (NACO — `account.kemnaker.go.id`) pakai email+password SIAPkerja kamu, dapet **JWT access token**, dikirim sebagai `Authorization: Bearer <token>`.
-- **Endpoint status**:
-  - `GET /be/v1/api/my-program-participants` → daftar peserta program magang + `id_status_seleksi`
-  - `GET /be/v1/api/list/status-selection` (publik) → mapping status: `1=Terdaftar, 2=Diterima, 3=Tidak Diterima, 4=Diterima di Perusahaan Lain, 5=Dibatalkan`
-  - `GET /be/v1/api/users/me` → profil
-- Dashboard resmi (Next.js) render dari API lain yang cuma nunjukin `submitted`/`canceled` — makanya status **Diterima** gak muncul di UI resmi, padahal datanya udah ada di API `/be`.
+- ✅ **Password nggak pernah disimpan** app ini. Login terjadi di halaman resmi Kemnaker.
+- ✅ **Data nggak ke mana-mana** — token sesi & data lamaran disimpan lokal di folder `.session/` dan `data/`.
+- ✅ **Server cuma listen di `127.0.0.1`** — cuma PC kamu yang bisa akses.
+- ⚠️ Folder `.session/` berisi sesi login kamu (setara cookie browser). **Jangan di-upload/share**, dan jangan di-commit ke GitHub (sudah otomatis di-`gitignore`).
+- Kode-nya pendek & terbuka — silakan diaudit: `server.js` cuma (1) buka browser, (2) panggil API resmi Kemnaker.
 
-## Batasan (jujur)
-- **Nggak bisa bikin akun atau cek akun orang lain.** Status cuma ada di balik login masing-masing.
-- Endpoint "status" beda-beda per program (MagangHub nasional vs Pemagangan SIAPkerja). Tool ini nggak hardcode endpoint — dia rekam semua API call, jadi apapun yang kepanggil ke-rekam. Status auto-detect dari field bernama `status`/`hasil` + teks "Diterima/Ditolak/Lolos".
-- Halaman dashboard MagangHub di-render server (Next.js), jadi API-nya nggak keliatan dari browser. Solusi: tombol **Rekam Ulang Dashboard** — HTML halaman di-scan teksnya (RSC payload ikut ke-scan).\n- Status **Diterima/ACC** yang ada di MagangKita tapi gak di dashboard MagangHub: sumbernya API Pemagangan (magang/v1) yang dipake app skillhub.kemnaker.go.id/magang. App-nya SPA, jadi API call-nya ke-capture otomatis pas kamu buka halaman itu — cukup klik **Buka Pemagangan (SkillHub)** habis login.
-- Kalau status belum ketemu otomatis, buka **Capture API** dan cari JSON yang relevan secara manual.
+---
 
-## Keamanan
-- Server cuma listen di `127.0.0.1` — jangan di-expose ke jaringan.
-- Kode pendek dan terbuka, audit aja: `server.js` cuma dua hal — buka browser + rekam respons HTTP ke domain Kemnaker.
-- `MK_HEADLESS=1 npm start` kalo mau mode headless (browser nggak muncul).
+## ⚙️ Cara Kerja (buat yang penasaran)
 
-## Disclaimer
-Buat cek akun sendiri, sesuai ToS resmi Kemnaker. Jangan buat narik data massal atau akun orang lain.
+1. Kamu login ke **NACO / SIAPkerja** (sistem SSO resmi Kemnaker) di browser.
+2. App ambil **token akses** dari sesi browser kamu (masih di PC kamu).
+3. Token dipakai buat panggil API resmi:
+   - `GET maganghub.kemnaker.go.id/be/v1/api/my-program-participants` → daftar lamaran + `id_status_seleksi`
+   - `GET maganghub.kemnaker.go.id/be/v1/api/list/status-selection` → label status (`1=Terdaftar, 2=Diterima, 3=Tidak Diterima, 4=Diterima di Perusahaan Lain, 5=Dibatalkan`)
+   - `GET maganghub.kemnaker.go.id/be/v1/api/users/me` → profil
+4. Status ditampilkan. **Ini API yang sama yang dipakai MagangKita** — bedanya di sini token & data nggak ninggalin PC kamu.
 
-## License
+> Sumber: hasil analisis langsung terhadap alur MagangKita (sesi login, JWT, dan endpoint API resmi yang mereka panggil).
+
+---
+
+## ⚖️ Disclaimer
+
+- Buat ngecek **akun kamu sendiri** — ikuti ketentuan penggunaan resmi Kemnaker.
+- Jangan dipakai buat akses akun orang lain atau narik data massal.
+- App ini cuma alat bantu lihat data yang memang punya kamu di sistem resmi.
+
+## 📄 License
+
 MIT
