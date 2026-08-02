@@ -1,0 +1,17 @@
+﻿{
+  "name": "magang-lokal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cek status magang/MagangHub lokal & aman. Login di browser resmi Kemnaker, data gak pernah ninggalin PC sendiri.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  },
+  "license": "MIT"
+}

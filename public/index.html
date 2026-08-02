@@ -1,0 +1,219 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magang Lokal — Cek Status</title>
+<style>
+  :root { --bg:#0b1220; --card:#111a2e; --card2:#0e1526; --border:#1f2b47; --text:#e2e8f0; --muted:#8fa3c0; --green:#22c55e; --red:#ef4444; --blue:#3b82f6; --amber:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 16px 64px; }
+  header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:6px; }
+  h1 { font-size:22px; margin:0; } h1 span { color:var(--green); }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:20px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:11px; font-weight:700; border:1px solid var(--border); color:var(--muted); }
+  .badge.on { color:var(--green); border-color:var(--green); }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  button { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; transition:.15s; }
+  button:hover { border-color:var(--blue); color:#fff; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  button.primary:hover { filter:brightness(1.1); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:13px; margin:0 0 12px; letter-spacing:.3px; color:var(--muted); text-transform:uppercase; }
+  /* profile */
+  .profile { display:flex; gap:14px; align-items:center; }
+  .avatar { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--blue),#9333ea); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; flex-shrink:0; }
+  .profile .name { font-weight:800; font-size:16px; }
+  .profile .meta { color:var(--muted); font-size:12px; margin-top:2px; }
+  /* banner */
+  .banner { border-radius:12px; padding:14px 16px; margin-bottom:14px; font-size:14px; font-weight:700; display:flex; gap:10px; align-items:center; }
+  .banner.ok { background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.4); color:#4ade80; }
+  .banner.info { background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.4); color:#60a5fa; }
+  /* lamaran cards */
+  .lamaran { display:flex; gap:14px; padding:14px; border:1px solid var(--border); border-radius:12px; margin-bottom:10px; background:var(--card2); align-items:center; }
+  .lamaran img.logo { width:44px; height:44px; border-radius:10px; object-fit:cover; background:#fff; flex-shrink:0; }
+  .lamaran .init { width:44px; height:44px; border-radius:10px; background:#1e293b; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
+  .lamaran .info { flex:1; min-width:0; }
+  .lamaran .posisi { font-weight:800; font-size:14px; }
+  .lamaran .perusahaan { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .lamaran .tgl { color:var(--muted); font-size:11px; margin-top:4px; }
+  .st { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:800; flex-shrink:0; }
+  .st.ok { background:rgba(34,197,94,.15); color:#4ade80; border:1px solid rgba(34,197,94,.4); }
+  .st.no { background:rgba(239,68,68,.15); color:#f87171; border:1px solid rgba(239,68,68,.4); }
+  .st.warn { background:rgba(245,158,11,.15); color:#fbbf24; border:1px solid rgba(245,158,11,.4); }
+  .st.mute { background:rgba(143,163,192,.12); color:var(--muted); border:1px solid var(--border); }
+  .empty { color:var(--muted); font-size:13px; padding:10px 0; }
+  details { margin-top:18px; }
+  summary { cursor:pointer; color:var(--muted); font-size:12.5px; font-weight:700; padding:8px 0; }
+  .stats { color:var(--muted); font-size:12px; margin-bottom:14px; }
+  .hit { border:1px solid var(--border); border-left:3px solid var(--muted); border-radius:8px; padding:8px 12px; margin-bottom:8px; font-size:12.5px; }
+  .hit .path { color:var(--muted); font-family:Consolas,monospace; font-size:11px; word-break:break-all; }
+  .hit .val { font-weight:700; font-size:13px; margin-top:2px; }
+  .hit .src { color:var(--muted); font-size:11px; word-break:break-all; margin-top:3px; }
+  .entry { border:1px solid var(--border); border-radius:8px; margin-bottom:8px; overflow:hidden; }
+  .entry .head { padding:8px 12px; font-size:12px; cursor:pointer; }
+  .entry .head:hover { background:#16203a; }
+  .entry .body { display:none; padding:0 12px 12px; }
+  .entry.open .body { display:block; }
+  pre { background:#0b1220; border:1px solid var(--border); border-radius:8px; padding:10px; font-size:11px; overflow:auto; max-height:300px; }
+  .steps { font-size:13px; line-height:1.7; }
+  .steps code { background:#0b1220; border:1px solid var(--border); padding:1px 6px; border-radius:6px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Magang<span>Lokal</span></h1></div>
+    <span class="badge" id="badge">idle</span>
+  </header>
+  <div class="sub">Cek status lamaran MagangHub kamu — 100% lokal. Login di browser resmi Kemnaker, data gak pernah ninggalin PC ini.</div>
+
+  <div class="actions">
+    <button class="primary" id="btn-direct">Login Langsung (API Resmi)</button>
+    <button id="btn-login">Login MagangHub (Capture)</button>
+    <button id="btn-siap">Buka SIAPkerja</button>
+    <button id="btn-mager">Buka Pemagangan (SkillHub)</button>
+    <button id="btn-close">Tutup Browser</button>
+  </div>
+  <div class="stats" id="stats">Browser: — · Capture: —</div>
+
+  <div class="card">
+    <h2>Cara Pakai</h2>
+    <div class="steps">
+      1. Klik <b>Login Langsung (API Resmi)</b> → browser kebuka ke halaman login resmi Kemnaker, login pake akun SIAPkerja sendiri (password cuma ke Kemnaker).<br>
+      2. Habis login, status lamaran kamu muncul otomatis di bawah (baca langsung dari API resmi MagangHub).<br>
+      3. Login sekali doang — sesi disimpen lokal, berikutnya langsung muncul.<br>
+      4. Tombol <b>Capture</b> buat debugging / liat data mentah dashboard resmi (opsional).
+    </div>
+  </div>
+
+  <div id="banner-area"></div>
+
+  <div class="card">
+    <h2>Profil</h2>
+    <div class="profile" id="profile-box">
+      <div class="avatar" id="avatar">?</div>
+      <div>
+        <div class="name" id="p-name">Belum login</div>
+        <div class="meta" id="p-email">Klik "Login Langsung (API Resmi)" buat mulai.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Lamaran MagangHub</h2>
+    <div id="lamaran-list"><div class="empty">Belum ada data. Login dulu.</div></div>
+  </div>
+
+  <details>
+    <summary>Mode Lanjutan: Capture Dashboard Resmi (debugging / raw data)</summary>
+    <div class="card">
+      <h2>Status Terdeteksi (capture)</h2>
+      <div id="status-hits"><div class="empty">Belum ada. Login capture dulu, trus buka halaman lamaran.</div></div>
+    </div>
+    <div class="card">
+      <h2>Capture API (raw)</h2>
+      <div id="captured"><div class="empty">Kosong.</div></div>
+    </div>
+  </details>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = (iso) => {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return iso; }
+};
+async function post(p, body) {
+  const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  return r.json();
+}
+
+function statusClass(s) {
+  const v = String(s).toLowerCase();
+  if (/(diterima|lolos|accepted|approved)/.test(v) && !/(perusahaan lain)/.test(v)) return 'ok';
+  if (/(ditolak|tidak diterima|rejected|dibatalkan|canceled)/.test(v)) return 'no';
+  if (/(perusahaan lain|terdaftar|menunggu|pending|seleksi)/.test(v)) return 'warn';
+  return 'mute';
+}
+
+function initials(name) {
+  return (name || '?').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+}
+
+async function loadDirect() {
+  const d = await (await fetch('/api/direct-status')).json();
+  if (!d.loggedIn) {
+    $('profile-box').querySelector('.name').textContent = 'Belum login';
+    $('p-email').textContent = 'Klik "Login Langsung (API Resmi)" buat mulai.';
+    $('lamaran-list').innerHTML = '<div class="empty">Belum ada data. Login dulu.</div>';
+    $('banner-area').innerHTML = '';
+    return;
+  }
+  if (d.user) {
+    $('avatar').textContent = initials(d.user.nama);
+    $('p-name').textContent = d.user.nama;
+    $('p-email').textContent = d.user.email + (d.user.telepon ? ' · ' + d.user.telepon : '');
+  }
+  const items = d.items || [];
+  const accepted = items.find(i => i.idStatusSeleksi === 2);
+  $('banner-area').innerHTML = accepted
+    ? `<div class="banner ok">🎉 Selamat! Kamu <b>&nbsp;DITERIMA&nbsp;</b> di <b>&nbsp;${esc(accepted.perusahaan)}&nbsp;</b> sebagai <b>&nbsp;${esc(accepted.posisi)}&nbsp;</b></div>`
+    : (items.length ? `<div class="banner info">Kamu terdaftar di ${items.length} lamaran. Cek status masing-masing di bawah.</div>` : '');
+  $('lamaran-list').innerHTML = items.length
+    ? items.map(i => `
+      <div class="lamaran">
+        ${i.logo ? `<img class="logo" src="${esc(i.logo)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'init',textContent:'${esc(initials(i.perusahaan))}'}))">`
+          : `<div class="init">${esc(initials(i.perusahaan))}</div>`}
+        <div class="info">
+          <div class="posisi">${esc(i.posisi || '—')}</div>
+          <div class="perusahaan">${esc(i.perusahaan || '—')}</div>
+          <div class="tgl">Daftar: ${esc(fmtDate(i.tanggalDaftar))}</div>
+        </div>
+        <span class="st ${statusClass(i.status)}">${esc(i.status)}</span>
+      </div>`).join('')
+    : '<div class="empty">Belum ada lamaran terdaftar.</div>';
+}
+
+$('btn-direct').onclick = async () => { await post('/api/direct-login'); setTimeout(loadDirect, 4000); };
+$('btn-login').onclick = async () => { await post('/api/login'); };
+$('btn-siap').onclick = async () => { await post('/api/open', { url: 'https://siapkerja.kemnaker.go.id/' }); };
+$('btn-mager').onclick = async () => { await post('/api/open', { url: 'https://skillhub.kemnaker.go.id/magang' }); };
+$('btn-close').onclick = async () => { await post('/api/close'); };
+
+async function loadState() {
+  const s = await (await fetch('/api/state')).json();
+  $('badge').textContent = s.browserOpen ? 'browser aktif' : 'idle';
+  $('badge').className = 'badge' + (s.browserOpen ? ' on' : '');
+  $('stats').textContent = `Browser: ${s.browserOpen ? 'aktif' : 'mati'} · Halaman: ${s.pageCount} · Capture: ${s.capturedCount}`;
+}
+
+async function loadStatus() {
+  const d = await (await fetch('/api/status')).json();
+  let html = '';
+  for (const h of d.statusHits) html += `<div class="hit"><div class="path">${esc(h.path)}</div><div class="val">${esc(h.value)}</div><div class="src">${esc(h.url)}</div></div>`;
+  for (const t of d.textHits) for (const m of t.matches) html += `<div class="hit"><div class="val">${esc(m.slice(0,40))}</div><div class="src">${esc(t.url)}</div></div>`;
+  $('status-hits').innerHTML = html || '<div class="empty">Belum ada status ketemu.</div>';
+}
+
+async function loadCaptured() {
+  const list = await (await fetch('/api/captured')).json();
+  if (!list.length) { $('captured').innerHTML = '<div class="empty">Kosong.</div>'; return; }
+  $('captured').innerHTML = list.map(e => {
+    const preview = e.body !== undefined ? `<pre>${esc(JSON.stringify(e.body, null, 2).slice(0, 4000))}</pre>`
+      : e.text ? `<pre>${esc(e.text.slice(0, 4000))}</pre>`
+      : e.html ? `<div class="empty">HTML ${e.html}</div>` : '';
+    return `<div class="entry" onclick="this.classList.toggle('open')"><div class="head">#${e.id} ${esc(e.time)} ${e.status} <span class="path">${esc(e.url)}</span></div><div class="body">${preview}</div></div>`;
+  }).join('');
+}
+
+setInterval(loadState, 3000);
+setInterval(loadDirect, 5000);
+setInterval(loadStatus, 7000);
+setInterval(loadCaptured, 7000);
+loadState(); loadDirect(); loadStatus(); loadCaptured();
+</script>
+</body>
+</html>
